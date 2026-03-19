@@ -36,7 +36,6 @@ int main(int argc, char* argv[]) {
             continue;
         }
         curToken += code[i];
-
         if (curToken == "כתוב") {
             curToken.clear();
             printed.clear();
@@ -54,6 +53,50 @@ int main(int argc, char* argv[]) {
                     i = end;
                 }
             }
+        }
+        if (curToken == "שכתוב") {
+            curToken.clear();
+            printed.clear();
+
+            // Skip any spaces between 'כתוב' and '$'
+            int j = i + 1;
+            while (j < code.size() && code[j] == ' ') j++;
+
+            if (j < code.size() && code[j] == '$') {
+                size_t start = j + 1;
+                size_t end = code.find('$', start);
+                if (end != std::string::npos) {
+                    printed = code.substr(start, end - start);
+
+                    output << "std::cout << \"" << printed << "\" << '\\n';" << std::endl;
+                    i = end;
+                }
+            }
+
+        }
+        if (curToken == "שלם") {
+            i++;
+            curToken.clear();
+            int j = i + 1;
+            while (i < code.size() && code[i] == ' ') i++;
+            while (code[i] != ' ' && code[i] != '=') {
+                curToken += code[i];
+                i++;
+            }
+            //std::cout << curToken;
+            std::string varName = curToken;
+            curToken.clear();
+            i++;
+            if (code[i] == '=') {
+                i += 1;
+                i++;
+            }
+            while (code[i] != '.') {
+                curToken += code[i];
+                i++;
+            }
+            std::string value = curToken;
+            output << "int " << varName << " = " << value << "; \n" << std::endl;
         }
 
 
